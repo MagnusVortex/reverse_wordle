@@ -6,13 +6,96 @@ This document describes the high-level architecture of the Reverse Wordle applic
 
 ## Components
 
-*Components will be identified and documented here as the architecture is designed.*
+### Frontend
+A browser-based application that provides the game interface. Responsibilities include:
+- Displays the final word and original feedback patterns (green/yellow/gray squares) from yesterday's Wordle solution
+- Provides interface for players to enter deduction attempts
+- Shows visual distinction between original feedback and player deduction attempt feedback
+- Tracks player progress with local persistence (client-side only, not persisted to database)
+- Manages user settings (dark mode, show letter used in other guess toggle)
+- Handles sharing functionality (generates shareable results with rainbow color scheme indicating attempt counts)
+
+*See `docs/frontend/frontend-spec.md` for detailed sub-component breakdown and specifications.*
+
+### Backend API
+A simple server that handles game logic and data serving:
+- Serves daily puzzle data (final word + feedback patterns)
+- Validates deduction attempts (server-side validation to verify received data)
+- Provides puzzle history/access
+
+### Database
+Data persistence layer (later phase):
+- Stores Wordle puzzle history
+- May store player progress/sessions (if needed in future phases)
+- Word lists for validation
+
+### Wordle Fetcher
+A component that retrieves yesterday's Wordle puzzle data (web crawler/API integration) and determines the original solution sequence. Responsibilities include:
+- Fetching yesterday's Wordle puzzle (final word + feedback patterns)
+- Determining the original solution sequence (starting word + intermediate guesses + final word)
+- Ensuring the starting word is from a common set (e.g., top 100 common starting words)
+- Ensuring there are approximately 4 reasonable guesses before the final word is found
+- This is one of the last components to be built, after the database phase
+
+### Game Logic Engine
+Core validation logic that can be shared between frontend and backend:
+- Validates that deduction attempts match the feedback patterns (green/yellow/gray squares are already determined by the original solution and cannot be modified)
+- Verifies that player's deduction attempts are consistent with the known feedback patterns
+- Note: Does not calculate green/yellow/gray feedback - that is determined by the original solution setup and assumed to be correct
 
 ## Component Interactions
 
-*Interactions between components will be documented here, with references to interaction documents.*
+### Frontend ↔ Backend API
+- Frontend requests daily puzzle data (final word + feedback patterns)
+- Frontend submits deduction attempts for validation
+- Backend validates attempts and returns feedback
+
+*See `docs/interactions/frontend-backend.md` for detailed API contracts.*
+
+### Backend API ↔ Database
+- Backend queries puzzle history from database
+- Backend may store/retrieve player session data (future phase)
+
+*See `docs/interactions/backend-database.md` for detailed data models and queries.*
+
+### Wordle Fetcher → Database
+- Fetcher retrieves yesterday's Wordle puzzle and stores it in the database
+- Runs on a schedule (daily) to populate puzzle data
+
+*See `docs/interactions/fetcher-database.md` for detailed interaction patterns.*
+
+### Frontend Internal Structure
+The frontend sub-components interact to provide the complete game experience: puzzle state flows from display components to input handlers, progress is tracked and persisted locally, settings affect display across components, and share functionality aggregates game state.
+
+*See `docs/frontend/frontend-spec.md` for detailed sub-component interactions and data flow.*
 
 ## Testing Strategy
 
-*This section will describe integration testing approaches and end-to-end testing opportunities as components are developed. It will identify which component integrations can be chained together for end-to-end testing and where the best bang-for-buck testing opportunities are.*
+### Client-Side Validation Testing
+- Test Game Logic Engine validation rules independently
+- Verify that deduction attempts are correctly validated against feedback patterns
+- Test edge cases (duplicate letters, multiple yellows, etc.)
+
+### Frontend Integration Testing
+- Test sub-component interactions and data flow
+- Verify visual distinction between original feedback and deduction feedback
+- Test settings persistence and application across components
+- Test share component output generation
+
+*See `docs/frontend/frontend-spec.md` for detailed frontend testing strategy.*
+
+### Backend API Testing
+- Test server-side validation of deduction attempts
+- Verify puzzle data serving
+
+### End-to-End Testing Opportunities
+- **Full Game Flow**: Load puzzle → Make deduction attempts → Receive feedback → Track progress → Generate share
+- **Validation Chain**: Client-side validation → Server-side verification → Feedback display
+- **Data Flow**: Wordle Fetcher → Database → Backend API → Frontend Display
+
+### High-Value Testing Areas
+- **Game Logic Engine**: Core validation logic is critical - must be thoroughly tested
+- **Frontend Visual Feedback**: Visual distinction between original and deduction feedback is a core requirement - needs visual regression testing
+- **Validation Consistency**: Client-side and server-side validation must match exactly
+- **Frontend Local Persistence**: Progress tracking must work reliably across browser sessions
 
