@@ -1,0 +1,35 @@
+# Cursor Rules
+
+## Documentation Map
+
+This project uses structured living documentation. Always reference these documents for context:
+
+- **Abstract**: `docs/abstract.md` - Project goal, vision, and basic constraints
+- **Requirements & Priorities**: `docs/requirements-and-priorities.md` - Evolving requirements and decision priorities
+- **Architecture**: `docs/architecture.md` - High-level component breakdown and interactions
+- **Component Specifications**: `docs/{component}/{component}-spec.md` - Detailed technical specifications per component
+- **Interaction Documents**: `docs/interactions/{component1}-{component2}.md` - API contracts and shared models between components
+- **Project Status**: `docs/project-status.md` - Current development phases and progress
+- **Feature Documentation**: `docs/{component}/features/{phase}.{step-description}.md` - Individual component features
+- **Cross-Component Features**: `docs/feature-plans/{phase}.{step-description}.md` - Features spanning multiple components
+
+## Mandates
+
+1. **No Coding Yet**: This project is currently in the planning/documentation phase. Do not write code, create code files, or set up development environments until explicitly instructed.
+2. **Test-Driven Development**: Write tests first, run them to see failures, then implement to pass
+3. **Documentation Updates**: Update relevant documentation as part of feature delivery - out-of-date information must be corrected
+4. **Delete, Don't Deprecate**: Remove obsolete information rather than marking as deprecated
+5. **Component Conventions**: Follow conventions specified in each component's specification document
+6. **Reference Structure**: When making changes, reference the appropriate documentation level (abstract → architecture → component specs → features)
+
+## Context Gathering
+
+When working on a feature:
+1. Read the abstract to understand project goals
+2. Check requirements-and-priorities for constraints and priorities
+3. Review architecture to identify affected components
+4. Read relevant component specifications
+5. Check interaction documents for affected APIs/contracts
+6. Review project-status for current state
+7. Reference feature docs for similar work patterns
+
