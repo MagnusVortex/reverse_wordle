@@ -88,7 +88,7 @@ Combined component responsible for:
 Interface component responsible for:
 - Accepting player input for deduction attempts
 - Validating input format (5-letter words)
-- Submitting deduction attempts for validation
+- Validating deduction attempts client-side using Game Logic Engine
 - Providing input feedback and error handling
 
 ### Progress Tracker
@@ -113,11 +113,20 @@ Component responsible for:
 - Formatting share output (colored boxes similar to Wordle)
 - Handling share functionality (copy to clipboard, etc.)
 
+### Game Logic Engine
+Core validation logic component responsible for:
+- Validating that deduction attempts match the feedback patterns (green/yellow/gray squares are already determined by the original solution and cannot be modified)
+- Verifying that player's deduction attempts are consistent with the known feedback patterns
+- Note: Does not calculate green/yellow/gray feedback - that is determined by the original solution setup and assumed to be correct
+- All validation happens client-side; no server-side validation is performed
+
 ## Sub-Component Interactions
 
 ### Data Flow
 - **Puzzle & Feedback Display** receives puzzle data from Backend API and displays it
-- **Deduction Input** sends attempts to **Puzzle & Feedback Display** for visual feedback
+- **Deduction Input** sends attempts to **Game Logic Engine** for validation
+- **Game Logic Engine** validates attempts and returns validation results
+- **Deduction Input** sends validated attempts to **Puzzle & Feedback Display** for visual feedback
 - **Deduction Input** sends attempts to **Progress Tracker** for progress updates
 - **Progress Tracker** monitors state changes from **Deduction Input** and **Puzzle & Feedback Display**
 - **Progress Tracker** handles local persistence of progress data

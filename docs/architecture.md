@@ -18,10 +18,10 @@ A browser-based application that provides the game interface. Responsibilities i
 *See `docs/frontend/frontend-spec.md` for detailed sub-component breakdown and specifications.*
 
 ### Backend API
-A simple server that handles game logic and data serving:
-- Serves daily puzzle data (final word + feedback patterns)
-- Validates deduction attempts (server-side validation to verify received data)
+A simple server that handles puzzle data serving:
+- Serves daily puzzle data (final word + feedback patterns encoded in puzzleId)
 - Provides puzzle history/access
+- All validation logic is handled client-side by the frontend
 
 ### Database
 Data persistence layer (later phase):
@@ -38,17 +38,19 @@ A component that retrieves yesterday's Wordle puzzle data (web crawler/API integ
 - This is one of the last components to be built, after the database phase
 
 ### Game Logic Engine
-Core validation logic that can be shared between frontend and backend:
+Core validation logic implemented in the frontend:
 - Validates that deduction attempts match the feedback patterns (green/yellow/gray squares are already determined by the original solution and cannot be modified)
 - Verifies that player's deduction attempts are consistent with the known feedback patterns
 - Note: Does not calculate green/yellow/gray feedback - that is determined by the original solution setup and assumed to be correct
+- All validation happens client-side; no server-side validation is performed
 
 ## Component Interactions
 
 ### Frontend ↔ Backend API
-- Frontend requests daily puzzle data (final word + feedback patterns)
-- Frontend submits deduction attempts for validation
-- Backend validates attempts and returns feedback
+- Frontend requests daily puzzle data (puzzleId containing encoded puzzle information)
+- Backend returns puzzle data (puzzleId and optionally date)
+- Frontend decodes puzzleId and performs all validation client-side
+- No API calls are made during gameplay; all validation happens client-side
 
 *See `docs/interactions/frontend-backend.md` for detailed API contracts.*
 
@@ -85,17 +87,18 @@ The frontend sub-components interact to provide the complete game experience: pu
 *See `docs/frontend/frontend-spec.md` for detailed frontend testing strategy.*
 
 ### Backend API Testing
-- Test server-side validation of deduction attempts
-- Verify puzzle data serving
+- Test puzzle data serving
+- Verify puzzleId encoding/decoding
+- Test error handling for invalid requests
 
 ### End-to-End Testing Opportunities
-- **Full Game Flow**: Load puzzle → Make deduction attempts → Receive feedback → Track progress → Generate share
-- **Validation Chain**: Client-side validation → Server-side verification → Feedback display
+- **Full Game Flow**: Load puzzle → Make deduction attempts → Client-side validation → Track progress → Generate share
+- **Validation Chain**: Client-side validation → Feedback display
 - **Data Flow**: Wordle Fetcher → Database → Backend API → Frontend Display
 
 ### High-Value Testing Areas
-- **Game Logic Engine**: Core validation logic is critical - must be thoroughly tested
+- **Game Logic Engine**: Core validation logic is critical - must be thoroughly tested client-side
 - **Frontend Visual Feedback**: Visual distinction between original and deduction feedback is a core requirement - needs visual regression testing
-- **Validation Consistency**: Client-side and server-side validation must match exactly
+- **Client-Side Validation**: All validation logic must be thoroughly tested to ensure correctness
 - **Frontend Local Persistence**: Progress tracking must work reliably across browser sessions
 
